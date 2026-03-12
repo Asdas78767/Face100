@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>실시간 감정 인식기 Pro</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap');
+
+:root{
+  --bg:#f4f7fb;
+  --card:#ffffff;
+  --line:#e6ebf2;
+  --text:#18212f;
+  --sub:#6e7b8f;
+  --blue:#2563eb;
+  --blue2:#0ea5e9;
+  --green:#22c55e;
+  --red:#ef4444;
+  --yellow:#f59e0b;
+  --shadow:0 8px 28px rgba(15,23,42,.07);
+  --radius:18px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif}
+body{overflow-x:hidden}
+
+.wrap{
+  width:100%;
+  max-width:920px;
+  margin:0 auto;
+  padding:12px 12px 90px;
+}
+
+.hdr{
+  position:sticky;
+  top:0;
+  z-index:30;
+  backdrop-filter:blur(10px);
+  background:rgba(244,247,251,.82);
+  border-bottom:1px solid rgba(230,235,242,.9);
+}
+.hdr-in{
+  max-width:920px;
+  margin:0 auto;
+  padding:14px 14px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.tit{
+  font-size:17px;
+  font-weight:900;
+  color:#1d4ed8;
+  letter-spacing:-.2px;
+}
+.inf{
+  font-size:11px;
+  color:var(--sub);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  white-space:nowrap;
+}
+
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+
+#log{
+  margin-top:12px;
+  padding:12px 14px;
+  min-height:60px;
+  max-height:140px;
+  overflow:auto;
+  font-size:12px;
+  line-height:1.7;
+}
+#log div{color:#475569}
+#log .o{color:#16a34a;font-weight:700}
+#log .e{color:#dc2626;font-weight:700}
+#log .w{color:#d97706;font-weight:700}
+
+.top-actions{
+  display:flex;
+  gap:10px;
+  margin:12px 0;
+}
+.btn{
+  flex:1;
+  border:none;
+  border-radius:14px;
+  padding:15px 16px;
+  font-size:15px;
+  font-weight:800;
+  cursor:pointer;
+  transition:.2s transform,.2s opacity,.2s background;
+}
+.btn:active{transform:scale(.98)}
+.btn-start{
+  background:linear-gradient(135deg,#2563eb,#0ea5e9);
+  color:#fff;
+}
+.btn-stop{
+  background:#eef2f7;
+  color:#334155;
+}
+.btn:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.hero{
+  display:grid;
+  grid-template-columns:1.2fr .8fr;
+  gap:12px;
+}
+@media (max-width: 780px){
+  .hero{grid-template-columns:1fr}
+}
+
+#camCard{
+  padding:12px;
+}
+.cam-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:10px;
+}
+.cam-title{
+  font-size:14px;
+  font-weight:800;
+}
+.badges{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.badge{
+  font-size:11px;
+  padding:6px 9px;
+  border-radius:999px;
+  background:#f1f5f9;
+  color:#475569;
+  border:1px solid #e2e8f0;
+  font-weight:700;
+}
+.badge.good{background:#ecfdf5;color:#15803d;border-color:#bbf7d0}
+.badge.warn{background:#fff7ed;color:#c2410c;border-color:#fed7aa}
+.badge.bad{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+
+#camBox{
+  position:relative;
+  width:100%;
+  background:#dbe7f3;
+  border-radius:16px;
+  overflow:hidden;
+  line-height:0;
+  aspect-ratio:4/3;
+}
+#vid{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transform:scaleX(-1);
+  background:#e5edf7;
+}
+#ov{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+.guide{
+  margin-top:10px;
+  font-size:12px;
+  color:var(--sub);
+  line-height:1.6;
+}
+
+#sideCard{
+  padding:14px;
+}
+.kicker{
+  font-size:11px;
+  font-weight:800;
+  color:#64748b;
+  letter-spacing:.8px;
+  margin-bottom:6px;
+}
+.main-emo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:4px;
+}
+.main-emoji{
+  width:52px;height:52px;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;background:#eff6ff;
+}
+.main-name{
+  font-size:22px;
+  font-weight:900;
+  letter-spacing:-.3px;
+}
+.main-pct{
+  font-size:44px;
+  font-weight:900;
+  line-height:1;
+  margin:8px 0 6px;
+}
+.main-sub{
+  color:var(--sub);
+  font-size:13px;
+  min-height:20px;
+}
+.top3{
+  margin-top:14px;
+  display:grid;
+  gap:8px;
+}
+.top3-row{
+  display:grid;
+  grid-template-columns:70px 1fr 52px;
+  align-items:center;
+  gap:8px;
+}
+.t3-name{
+  font-size:12px;
+  font-weight:800;
+}
+.t3-bar{
+  height:10px;
+  border-radius:999px;
+  background:#edf2f7;
+  overflow:hidden;
+}
+.t3-fill{
+  height:100%;
+  border-radius:999px;
+}
+.t3-val{
+  text-align:right;
+  font-size:12px;
+  font-weight:800;
+  color:#475569;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-top:12px;
+}
+@media (max-width: 780px){
+  .grid{grid-template-columns:1fr}
+}
+
+.panel{
+  padding:14px;
+}
+.panel-title{
+  font-size:13px;
+  font-weight:900;
+  color:#334155;
+  margin-bottom:10px;
+}
+.row{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:34px;
+  border-bottom:1px solid #f1f5f9;
+}
+.row:last-child{border-bottom:none}
+.emo{
+  width:28px;
+  text-align:center;
+  font-size:16px;
+  flex-shrink:0;
+}
+.name{
+  width:62px;
+  font-size:13px;
+  font-weight:800;
+  flex-shrink:0;
+}
+.bar{
+  flex:1;
+  height:10px;
+  background:#edf2f7;
+  border-radius:999px;
+  overflow:hidden;
+}
+.fill{
+  height:100%;
+  border-radius:999px;
+  transition:width .18s ease;
+}
+.val{
+  width:62px;
+  text-align:right;
+  font-size:11px;
+  color:#64748b;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  flex-shrink:0;
+}
+.row.top{
+  background:#f8fbff;
+  border-radius:10px;
+}
+
+#derivedPanel .row{
+  min-height:24px;
+}
+#derivedPanel .name{
+  width:56px;
+  font-size:11px;
+}
+#derivedPanel .val{
+  width:44px;
+  font-size:10px;
+}
+.cat{
+  font-size:11px;
+  font-weight:900;
+  color:#64748b;
+  margin:10px 0 4px;
+  padding-top:8px;
+  border-top:1px solid #eef2f7;
+}
+.cat:first-child{margin-top:0;padding-top:0;border-top:none}
+
+.chartCard{
+  margin-top:12px;
+  padding:14px;
+}
+.chartTitle{
+  font-size:13px;
+  font-weight:900;
+  color:#334155;
+  margin-bottom:10px;
+}
+canvas{
+  width:100%;
+  display:block;
+  border-radius:14px;
+  background:#fafcff;
+  border:1px solid #eef2f7;
+}
+
+#barC{height:160px}
+#histC{height:110px}
+
+.leg{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:10px;
+}
+.leg span{
+  display:flex;align-items:center;gap:5px;
+  font-size:10px;font-weight:700;color:#64748b;
+}
+.leg i{
+  display:inline-block;
+  width:12px;height:4px;border-radius:999px;
+}
+
+#dbg{
+  position:fixed;
+  left:12px;right:12px;bottom:10px;
+  z-index:50;
+  background:rgba(15,23,42,.92);
+  color:#dbeafe;
+  border:1px solid rgba(255,255,255,.08);
+  padding:8px 10px;
+  border-radius:14px;
+  font-size:11px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  box-shadow:0 10px 30px rgba(0,0,0,.18);
+}
+</style>
+</head>
+<body>
+  <div class="hdr">
+    <div class="hdr-in">
+      <div class="tit">실시간 감정 인식기 Pro</div>
+      <div class="inf" id="hdrInf">idle</div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div id="log" class="card"></div>
+
+    <div class="top-actions">
+      <button id="startBtn" class="btn btn-start">▶ 카메라 시작</button>
+      <button id="stopBtn" class="btn btn-stop" disabled>■ 카메라 중지</button>
+    </div>
+
+    <div class="hero">
+      <div id="camCard" class="card">
+        <div class="cam-head">
+          <div class="cam-title">카메라 분석 화면</div>
+          <div class="badges">
+            <span class="badge" id="faceBadge">얼굴 없음</span>
+            <span class="badge" id="lightBadge">조명 확인</span>
+            <span class="badge" id="posBadge">위치 확인</span>
+          </div>
+        </div>
+
+        <div id="camBox">
+          <video id="vid" playsinline muted autoplay></video>
+          <canvas id="ov"></canvas>
+        </div>
+
+        <div class="guide" id="guideText">
+          정면을 보고, 화면 중앙에 얼굴을 맞추고, 밝은 곳에서 사용하면 더 잘 인식됩니다.
+        </div>
+      </div>
+
+      <div id="sideCard" class="card">
+        <div class="kicker">LIVE RESULT</div>
+        <div class="main-emo">
+          <div class="main-emoji" id="mainEmoji">🙂</div>
+          <div class="main-name" id="dE">대기 중</div>
+        </div>
+        <div class="main-pct" id="dP">0%</div>
+        <div class="main-sub" id="dS">카메라를 시작하면 분석이 표시됩니다.</div>
+
+        <div class="top3" id="top3Box"></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div id="basePanel" class="card panel"></div>
+      <div id="derivedPanel" class="card panel"></div>
+    </div>
+
+    <div class="card chartCard">
+      <div class="chartTitle">기본 감정 실시간 차트</div>
+      <canvas id="barC"></canvas>
+    </div>
+
+    <div class="card chartCard">
+      <div class="chartTitle">감정 변화 추이</div>
+      <canvas id="histC"></canvas>
+      <div class="leg" id="legB"></div>
+    </div>
+  </div>
+
+  <div id="dbg">로딩 준비 중...</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@latest/dist/face-api.min.js"></script>
+  <script>
+  const BASE_KEYS = ['happy','neutral','sad','angry','surprised','fearful','disgusted'];
+  const BASE_MAP = {
+    happy:'happy',
+    neutral:'neutral',
+    sad:'sad',
+    angry:'angry',
+    surprised:'surprise',
+    fearful:'fear',
+    disgusted:'disgust'
+  };
+  const BASE = ['happy','neutral','sad','angry','surprise','fear','disgust'];
+
+  const DR = {
+    excited:[['happy',.55],['surprise',.45]],
+    joy:[['happy',.82],['surprise',.18]],
+    content:[['happy',.58],['neutral',.42]],
+    proud:[['happy',.66],['angry',.12],['neutral',.22]],
+    hopeful:[['happy',.46],['surprise',.14],['neutral',.40]],
+    relieved:[['happy',.36],['neutral',.46],['sad',.18]],
+    amused:[['happy',.61],['surprise',.25],['disgust',.14]],
+    euphoric:[['happy',.60],['surprise',.36],['fear',.04]],
+
+    awe:[['surprise',.60],['fear',.40]],
+    shocked:[['surprise',.64],['fear',.26],['angry',.10]],
+    confused:[['surprise',.46],['neutral',.34],['fear',.20]],
+    curious:[['surprise',.42],['neutral',.46],['happy',.12]],
+    impressed:[['surprise',.48],['happy',.42],['neutral',.10]],
+
+    contempt:[['angry',.50],['disgust',.50]],
+    irritated:[['angry',.58],['neutral',.30],['disgust',.12]],
+    frustrated:[['angry',.48],['sad',.34],['disgust',.18]],
+    hostile:[['angry',.62],['disgust',.28],['fear',.10]],
+    jealous:[['angry',.36],['sad',.30],['fear',.34]],
+    resentful:[['angry',.42],['sad',.38],['disgust',.20]],
+
+    melancholy:[['sad',.72],['neutral',.28]],
+    lonely:[['sad',.60],['fear',.18],['neutral',.22]],
+    nostalgic:[['sad',.42],['happy',.28],['neutral',.30]],
+    grief:[['sad',.72],['fear',.14],['angry',.14]],
+    disappointed:[['sad',.50],['angry',.18],['neutral',.32]],
+    guilty:[['sad',.46],['fear',.32],['disgust',.22]],
+
+    anxious:[['fear',.52],['sad',.26],['neutral',.22]],
+    nervous:[['fear',.50],['surprise',.30],['neutral',.20]],
+    panicked:[['fear',.65],['surprise',.25],['angry',.10]],
+    insecure:[['fear',.42],['sad',.38],['neutral',.20]],
+
+    bored:[['neutral',.72],['sad',.28]],
+    stoic:[['neutral',.64],['angry',.18],['sad',.18]]
+  };
+
+  const ALL = BASE.concat(Object.keys(DR));
+
+  const KO = {
+    happy:'행복', neutral:'무표정', sad:'슬픔', angry:'분노', surprise:'놀람', fear:'공포', disgust:'혐오',
+    excited:'흥분', joy:'기쁨', content:'만족', proud:'자부심', hopeful:'희망', relieved:'안도', amused:'재미', euphoric:'황홀',
+    awe:'경외', shocked:'충격', confused:'혼란', curious:'호기심', impressed:'감탄',
+    contempt:'경멸', irritated:'짜증', frustrated:'좌절', hostile:'적대', jealous:'질투', resentful:'원한',
+    melancholy:'우울', lonely:'외로움', nostalgic:'향수', grief:'비탄', disappointed:'실망', guilty:'죄책감',
+    anxious:'불안', nervous:'긴장', panicked:'패닉', insecure:'불안정',
+    bored:'지루', stoic:'무덤덤'
+  };
+
+  const COL = {
+    happy:'#22c55e', neutral:'#94a3b8', sad:'#3b82f6', angry:'#ef4444', surprise:'#f59e0b', fear:'#fb7185', disgust:'#a855f7',
+    excited:'#06b6d4', joy:'#10b981', content:'#34d399', proud:'#14b8a6', hopeful:'#22c55e', relieved:'#84cc16', amused:'#06b6d4', euphoric:'#2dd4bf',
+    awe:'#38bdf8', shocked:'#0ea5e9', confused:'#60a5fa', curious:'#22d3ee', impressed:'#14b8a6',
+    contempt:'#dc2626', irritated:'#f97316', frustrated:'#e11d48', hostile:'#b91c1c', jealous:'#be123c', resentful:'#9f1239',
+    melancholy:'#6366f1', lonely:'#3b82f6', nostalgic:'#64748b', grief:'#4338ca', disappointed:'#2563eb', guilty:'#64748b',
+    anxious:'#f59e0b', nervous:'#fb7185', panicked:'#ef4444', insecure:'#c084fc',
+    bored:'#94a3b8', stoic:'#71717a'
+  };
+
+  const EMO = {
+    happy:'😀', neutral:'😐', sad:'😢', angry:'😠', surprise:'😮', fear:'😨', disgust:'🤢',
+    excited:'🤩', joy:'😊', content:'😌', proud:'💪', hopeful:'🌟', relieved:'😮‍💨', amused:'😆', euphoric:'✨',
+    awe:'🤯', shocked:'😱', confused:'🤔', curious:'🧐', impressed:'👏',
+    contempt:'😤', irritated:'😒', frustrated:'😫', hostile:'👊', jealous:'😒', resentful:'😾',
+    melancholy:'🌧️', lonely:'🥺', nostalgic:'🍂', grief:'💔', disappointed:'😞', guilty:'😣',
+    anxious:'😰', nervous:'😬', panicked:'🆘', insecure:'🫣',
+    bored:'🥱', stoic:'🗿'
+  };
+
+  const DCATS = [
+    ['긍정', ['excited','joy','content','proud','hopeful','relieved','amused','euphoric']],
+    ['놀람', ['awe','shocked','confused','curious','impressed']],
+    ['분노', ['contempt','irritated','frustrated','hostile','jealous','resentful']],
+    ['슬픔', ['melancholy','lonely','nostalgic','grief','disappointed','guilty']],
+    ['공포', ['anxious','nervous','panicked','insecure']],
+    ['기타', ['bored','stoic']]
+  ];
+
+  const logEl = document.getElementById('log');
+  const dbgEl = document.getElementById('dbg');
+  const hdrInf = document.getElementById('hdrInf');
+  const vid = document.getElementById('vid');
+  const ov = document.getElementById('ov');
+
+  const startBtn = document.getElementById('startBtn');
+  const stopBtn = document.getElementById('stopBtn');
+
+  const faceBadge = document.getElementById('faceBadge');
+  const lightBadge = document.getElementById('lightBadge');
+  const posBadge = document.getElementById('posBadge');
+  const guideText = document.getElementById('guideText');
+
+  const dE = document.getElementById('dE');
+  const dP = document.getElementById('dP');
+  const dS = document.getElementById('dS');
+  const mainEmoji = document.getElementById('mainEmoji');
+  const top3Box = document.getElementById('top3Box');
+
+  function lg(msg, cls=''){
+    const div = document.createElement('div');
+    div.className = cls;
+    div.textContent = '▸ ' + msg;
+    logEl.appendChild(div);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  function dbg(msg){ dbgEl.textContent = msg; }
+
+  let stream = null;
+  let running = false;
+  let loopRaf = 0;
+  let lastInfer = 0;
+  let modelsLoaded = false;
+  let busy = false;
+  let fpsCount = 0;
+  let fpsLast = performance.now();
+  let fpsValue = 0;
+
+  const HK = ['happy','sad','angry','surprise','fear','neutral','disgust'];
+  const HL = 140;
+  const hist = {};
+  HK.forEach(k => {
+    hist[k] = Array(HL).fill(0);
+  });
+
+  const sm = {};
+  ALL.forEach(k => sm[k] = 0);
+
+  const rawWindow = [];
+  const RAW_WINDOW_SIZE = 6;
+  const EMA_ALPHA = 0.22;
+  const DOM_THRESHOLD = 12;
+  const SECONDARY_THRESHOLD = 5;
+
+  function averageRawWindow(){
+    const out = {};
+    BASE.forEach(k => out[k] = 0);
+    if(!rawWindow.length) return out;
+    rawWindow.forEach(frame => {
+      BASE.forEach(k => out[k] += frame[k] || 0);
+    });
+    BASE.forEach(k => out[k] /= rawWindow.length);
+    return out;
+  }
+
+  function compDerived(base){
+    const r = {};
+    for(const name in DR){
+      let v = 0;
+      DR[name].forEach(([k,w]) => v += (base[k] || 0) * w);
+      r[name] = Math.min(v, 100);
+    }
+    return r;
+  }
+
+  function applySmooth(baseRaw){
+    const derived = compDerived(baseRaw);
+    const merged = {...baseRaw, ...derived};
+
+    ALL.forEach(k => {
+      sm[k] += ((merged[k] || 0) - sm[k]) * EMA_ALPHA;
+    });
+
+    HK.forEach(k => {
+      hist[k].push(sm[k] || 0);
+      if(hist[k].length > HL) hist[k].shift();
+    });
+  }
+
+  function decayWhenNoFace(){
+    ALL.forEach(k => sm[k] *= 0.90);
+    HK.forEach(k => {
+      hist[k].push(sm[k] || 0);
+      if(hist[k].length > HL) hist[k].shift();
+    });
+  }
+
+  function getDominant(){
+    let best = 'neutral';
+    let bestVal = 0;
+    ALL.forEach(k => {
+      if(sm[k] > bestVal){
+        bestVal = sm[k];
+        best = k;
+      }
+    });
+    return { key: best, val: bestVal };
+  }
+
+  function setBadge(el, text, type=''){
+    el.textContent = text;
+    el.className = 'badge' + (type ? ' ' + type : '');
+  }
+
+  function buildBasePanel(){
+    const panel = document.getElementById('basePanel');
+    panel.innerHTML = `<div class="panel-title">기본 감정 7종</div>`;
+    BASE.forEach(k => {
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.id = 'br_' + k;
+      row.innerHTML = `
+        <div class="emo">${EMO[k]}</div>
+        <div class="name" style="color:${COL[k]}">${KO[k]}</div>
+        <div class="bar"><div class="fill" id="bf_${k}" style="background:${COL[k]};width:0%"></div></div>
+        <div class="val" id="bv_${k}">0.000</div>
+      `;
+      panel.appendChild(row);
+    });
+  }
+
+  function buildDerivedPanel(){
+    const panel = document.getElementById('derivedPanel');
+    panel.innerHTML = `<div class="panel-title">파생 감정 30종</div>`;
+    DCATS.forEach(([cat, arr]) => {
+      const catEl = document.createElement('div');
+      catEl.className = 'cat';
+      catEl.textContent = cat;
+      panel.appendChild(catEl);
+
+      arr.forEach(k => {
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.id = 'dr_' + k;
+        row.innerHTML = `
+          <div class="emo">${EMO[k] || '•'}</div>
+          <div class="name" style="color:${COL[k]}">${KO[k]}</div>
+          <div class="bar"><div class="fill" id="df_${k}" style="background:${COL[k]};width:0%"></div></div>
+          <div class="val" id="dv_${k}">0.00</div>
+        `;
+        panel.appendChild(row);
+      });
+    });
+  }
+
+  function buildLegend(){
+    const leg = document.getElementById('legB');
+    leg.innerHTML = '';
+    HK.forEach(k => {
+      const span = document.createElement('span');
+      span.innerHTML = `<i style="background:${COL[k]}"></i>${KO[k]}`;
+      leg.appendChild(span);
+    });
+  }
+
+  function renderTop3(){
+    const ranked = ALL
+      .map(k => ({key:k, val:sm[k] || 0}))
+      .sort((a,b) => b.val - a.val)
+      .slice(0,3);
+
+    top3Box.innerHTML = '';
+    ranked.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'top3-row';
+      row.innerHTML = `
+        <div class="t3-name" style="color:${COL[item.key]}">${EMO[item.key] || ''} ${KO[item.key]}</div>
+        <div class="t3-bar"><div class="t3-fill" style="background:${COL[item.key]};width:${Math.max(0, Math.min(100, item.val))}%"></div></div>
+        <div class="t3-val">${Math.round(item.val)}%</div>
+      `;
+      top3Box.appendChild(row);
+    });
+  }
+
+  function updateUI(){
+    const dom = getDominant();
+    const domKey = dom.val >= DOM_THRESHOLD ? dom.key : 'neutral';
+    const domVal = dom.val >= DOM_THRESHOLD ? dom.val : (sm.neutral || 0);
+    const color = COL[domKey];
+
+    dE.textContent = KO[domKey];
+    dP.textContent = Math.round(domVal) + '%';
+    dP.style.color = color;
+    dE.style.color = color;
+    mainEmoji.textContent = EMO[domKey];
+    mainEmoji.style.background = color + '18';
+
+    const sorted = ALL.slice().sort((a,b) => sm[b] - sm[a]);
+    const sub = [];
+    for(let i=1; i<4; i++){
+      if((sm[sorted[i]] || 0) > SECONDARY_THRESHOLD) sub.push(KO[sorted[i]]);
+    }
+    dS.textContent = sub.length ? sub.join(' · ') : '표정 변화를 분석 중입니다.';
+
+    BASE.forEach(k => {
+      const v = sm[k] || 0;
+      const fill = document.getElementById('bf_' + k);
+      const val = document.getElementById('bv_' + k);
+      const row = document.getElementById('br_' + k);
+      if(fill) fill.style.width = Math.max(0, Math.min(100, v)) + '%';
+      if(val) val.textContent = (v/100).toFixed(3);
+      if(row) row.className = 'row' + (k === domKey ? ' top' : '');
+    });
+
+    Object.keys(DR).forEach(k => {
+      const v = sm[k] || 0;
+      const fill = document.getElementById('df_' + k);
+      const val = document.getElementById('dv_' + k);
+      if(fill) fill.style.width = Math.max(0, Math.min(100, v)) + '%';
+      if(val) val.textContent = (v/100).toFixed(2);
+    });
+
+    renderTop3();
+    drawBar();
+    drawHist();
+  }
+
+  function drawBar(){
+    const cv = document.getElementById('barC');
+    const rect = cv.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(rect.width * dpr);
+    cv.height = Math.round(rect.height * dpr);
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+
+    const w = rect.width;
+    const h = rect.height;
+    const pad = 12;
+    const labelH = 30;
+    const graphH = h - pad - labelH - 8;
+    const barW = (w - pad*2) / BASE.length;
+
+    ctx.clearRect(0,0,w,h);
+
+    BASE.forEach((k,i) => {
+      const x = pad + i * barW;
+      const v = sm[k] || 0;
+      const bh = graphH * (v / 100);
+
+      ctx.fillStyle = '#eef2f7';
+      ctx.fillRect(x + 8, pad, barW - 16, graphH);
+
+      const grad = ctx.createLinearGradient(0, pad + graphH - bh, 0, pad + graphH);
+      grad.addColorStop(0, COL[k]);
+      grad.addColorStop(1, COL[k] + '55');
+      ctx.fillStyle = grad;
+      ctx.fillRect(x + 8, pad + graphH - bh, barW - 16, bh);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#334155';
+      ctx.font = '700 11px "Noto Sans KR", sans-serif';
+      ctx.fillText(KO[k], x + barW/2, h - 8);
+
+      if(v > 4){
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 11px ui-monospace, monospace';
+        ctx.fillText(Math.round(v) + '%', x + barW/2, Math.max(24, pad + graphH - bh - 6));
+      }
+    });
+  }
+
+  function drawHist(){
+    const cv = document.getElementById('histC');
+    const rect = cv.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(rect.width * dpr);
+    cv.height = Math.round(rect.height * dpr);
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+
+    const w = rect.width;
+    const h = rect.height;
+    ctx.clearRect(0,0,w,h);
+
+    ctx.strokeStyle = '#e5e7eb';
+    ctx.lineWidth = 1;
+    [25,50,75].forEach(yv => {
+      const y = h - (yv/100)*h;
+      ctx.beginPath();
+      ctx.moveTo(0,y);
+      ctx.lineTo(w,y);
+      ctx.stroke();
+    });
+
+    HK.forEach(k => {
+      ctx.beginPath();
+      ctx.strokeStyle = COL[k];
+      ctx.lineWidth = 2;
+      hist[k].forEach((v,i) => {
+        const x = (i/(HL-1)) * w;
+        const y = h - (v/100) * h;
+        if(i === 0) ctx.moveTo(x,y);
+        else ctx.lineTo(x,y);
+      });
+      ctx.stroke();
+    });
+  }
+
+  function drawOverlay(det){
+    const rect = vid.getBoundingClientRect();
+    const dw = rect.width;
+    const dh = rect.height;
+    const dpr = window.devicePixelRatio || 1;
+
+    ov.width = Math.round(dw * dpr);
+    ov.height = Math.round(dh * dpr);
+    const ctx = ov.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,dw,dh);
+
+    const cx = dw / 2;
+    const cy = dh / 2;
+    const guideW = dw * 0.48;
+    const guideH = dh * 0.62;
+
+    ctx.strokeStyle = 'rgba(37,99,235,.24)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8,8]);
+    roundRect(ctx, cx-guideW/2, cy-guideH/2, guideW, guideH, 18);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    if(!det) return;
+
+    const box = det.detection.box;
+    const sx = dw / vid.videoWidth;
+    const sy = dh / vid.videoHeight;
+
+    const bx = dw - (box.x + box.width) * sx;
+    const by = box.y * sy;
+    const bw = box.width * sx;
+    const bh = box.height * sy;
+
+    const dom = getDominant();
+    const domKey = dom.val >= DOM_THRESHOLD ? dom.key : 'neutral';
+    const co = COL[domKey];
+
+    ctx.strokeStyle = co;
+    ctx.lineWidth = 3;
+    roundRect(ctx, bx, by, bw, bh, 16);
+    ctx.stroke();
+
+    const label = `${EMO[domKey]} ${KO[domKey]} ${Math.round(dom.val)}%`;
+    ctx.font = '800 14px "Noto Sans KR", sans-serif';
+    const tw = ctx.measureText(label).width;
+    ctx.fillStyle = 'rgba(255,255,255,.92)';
+    roundRectFill(ctx, bx, Math.max(8, by - 34), tw + 18, 28, 12);
+    ctx.fillStyle = co;
+    ctx.fillText(label, bx + 9, Math.max(27, by - 15));
+  }
+
+  function roundRect(ctx,x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r, y);
+    ctx.arcTo(x+w, y, x+w, y+h, r);
+    ctx.arcTo(x+w, y+h, x, y+h, r);
+    ctx.arcTo(x, y+h, x, y, r);
+    ctx.arcTo(x, y, x+w, y, r);
+    ctx.closePath();
+  }
+  function roundRectFill(ctx,x,y,w,h,r){
+    roundRect(ctx,x,y,w,h,r);
+    ctx.fill();
+  }
+
+  function updateConditions(det){
+    if(!det){
+      setBadge(faceBadge, '얼굴 없음', 'bad');
+      setBadge(posBadge, '위치 확인', 'warn');
+      setBadge(lightBadge, '조명 확인', 'warn');
+      guideText.textContent = '얼굴이 보이지 않습니다. 화면 중앙에 얼굴을 맞춰주세요.';
+      return;
+    }
+
+    setBadge(faceBadge, '얼굴 감지', 'good');
+
+    const box = det.detection.box;
+    const vw = vid.videoWidth || 1;
+    const vh = vid.videoHeight || 1;
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    const centered = Math.abs(cx - vw/2) < vw*0.18 && Math.abs(cy - vh/2) < vh*0.20;
+    const sizeRatio = (box.width * box.height) / (vw * vh);
+
+    if(centered) setBadge(posBadge, '위치 좋음', 'good');
+    else setBadge(posBadge, '중앙 맞추기', 'warn');
+
+    if(sizeRatio < 0.08) guideText.textContent = '얼굴이 조금 멀어요. 카메라에 조금 더 가까이 와보세요.';
+    else if(sizeRatio > 0.48) guideText.textContent = '얼굴이 너무 가까워요. 조금만 뒤로 가면 더 안정적입니다.';
+    else if(!centered) guideText.textContent = '화면 중앙으로 얼굴을 맞추면 인식이 더 잘 됩니다.';
+    else guideText.textContent = '좋아요. 지금 상태면 비교적 안정적으로 분석됩니다.';
+
+    estimateLight();
+  }
+
+  function estimateLight(){
+    try{
+      const temp = document.createElement('canvas');
+      const w = 48, h = 36;
+      temp.width = w;
+      temp.height = h;
+      const ctx = temp.getContext('2d', {willReadFrequently:true});
+      ctx.drawImage(vid, 0, 0, w, h);
+      const img = ctx.getImageData(0,0,w,h).data;
+      let sum = 0;
+      for(let i=0; i<img.length; i+=4){
+        sum += (img[i] + img[i+1] + img[i+2]) / 3;
+      }
+      const avg = sum / (img.length / 4);
+
+      if(avg >= 140) setBadge(lightBadge, '조명 좋음', 'good');
+      else if(avg >= 95) setBadge(lightBadge, '조명 보통', 'warn');
+      else setBadge(lightBadge, '조명 어두움', 'bad');
+    }catch(e){
+      setBadge(lightBadge, '조명 확인', 'warn');
+    }
+  }
+
+  async function ensureModels(){
+    if(modelsLoaded) return;
+    lg('모델 로딩 시작...');
+    dbg('모델 로딩 중...');
+    const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@latest/model';
+    await Promise.all([
+      faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+      faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+      faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL)
+    ]);
+    modelsLoaded = true;
+    lg('모델 로드 완료', 'o');
+    dbg('준비 완료');
+  }
+
+  async function startCamera(){
+    try{
+      startBtn.disabled = true;
+      dbg('모델 준비 중...');
+      await ensureModels();
+
+      dbg('카메라 요청 중...');
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: 'user',
+          width: {ideal: 640},
+          height: {ideal: 480}
+        },
+        audio: false
+      });
+
+      vid.srcObject = stream;
+      await new Promise((resolve) => {
+        vid.onloadedmetadata = resolve;
+      });
+      await vid.play();
+
+      running = true;
+      stopBtn.disabled = false;
+      startBtn.disabled = true;
+      lg('카메라 시작', 'o');
+      dbg('실시간 분석 시작');
+      loop();
+    }catch(err){
+      startBtn.disabled = false;
+      lg('시작 실패: ' + err.message, 'e');
+      dbg('오류: ' + err.message);
+    }
+  }
+
+  function stopCamera(){
+    running = false;
+    if(loopRaf) cancelAnimationFrame(loopRaf);
+    if(stream){
+      const tracks = stream.getTracks();
+      tracks.forEach(track => track.stop());
+      stream = null;
+    }
+    vid.srcObject = null;
+
+    const ctx = ov.getContext('2d');
+    ctx.clearRect(0,0,ov.width,ov.height);
+
+    stopBtn.disabled = true;
+    startBtn.disabled = false;
+    hdrInf.textContent = 'stopped';
+    setBadge(faceBadge, '얼굴 없음', 'bad');
+    setBadge(posBadge, '위치 확인', 'warn');
+    setBadge(lightBadge, '조명 확인', 'warn');
+    dbg('카메라 중지됨');
+    lg('카메라 중지', 'w');
+  }
+
+  async function loop(){
+    if(!running) return;
+    loopRaf = requestAnimationFrame(loop);
+
+    if(vid.readyState < 2 || busy) return;
+
+    fpsCount++;
+    const now = performance.now();
+    if(now - fpsLast >= 1000){
+      fpsValue = fpsCount;
+      fpsCount = 0;
+      fpsLast = now;
+    }
+    hdrInf.textContent = `${fpsValue} FPS`;
+
+    if(now - lastInfer < 120) return;
+    lastInfer = now;
+
+    busy = true;
+    try{
+      const inputSize = window.innerWidth < 700 ? 256 : 320;
+
+      const det = await faceapi
+        .detectSingleFace(
+          vid,
+          new faceapi.TinyFaceDetectorOptions({
+            inputSize,
+            scoreThreshold: 0.45
+          })
+        )
+        .withFaceLandmarks()
+        .withFaceExpressions();
+
+      if(det && det.expressions){
+        const expr = det.expressions;
+        const raw = {};
+        BASE.forEach(k => raw[k] = 0);
+
+        BASE_KEYS.forEach(k => {
+          const mk = BASE_MAP[k];
+          if(mk) raw[mk] = (expr[k] || 0) * 100;
+        });
+
+        const confidence = Math.max(...BASE_KEYS.map(k => expr[k] || 0)) * 100;
+
+        if(confidence >= 18){
+          rawWindow.push(raw);
+          if(rawWindow.length > RAW_WINDOW_SIZE) rawWindow.shift();
+          const avg = averageRawWindow();
+          applySmooth(avg);
+        }else{
+          decayWhenNoFace();
+        }
+
+        drawOverlay(det);
+        updateConditions(det);
+
+        const dom = getDominant();
+        dbg(`${fpsValue}fps | ${KO[dom.key]} ${Math.round(dom.val)}% | conf ${Math.round(confidence)}%`);
+      }else{
+        rawWindow.length = 0;
+        decayWhenNoFace();
+        drawOverlay(null);
+        updateConditions(null);
+        dbg(`${fpsValue}fps | 얼굴 없음`);
+      }
+
+      updateUI();
+    }catch(err){
+      dbg('분석 오류: ' + err.message);
+    }finally{
+      busy = false;
+    }
+  }
+
+  buildBasePanel();
+  buildDerivedPanel();
+  buildLegend();
+  lg('페이지 로드 완료');
+  lg('카메라 시작 버튼을 눌러 분석을 시작하세요.');
+
+  startBtn.disabled = false;
+  stopBtn.disabled = true;
+
+  startBtn.addEventListener('click', startCamera);
+  stopBtn.addEventListener('click', stopCamera);
+
+  window.addEventListener('beforeunload', () => {
+    try{ stopCamera(); }catch(e){}
+  });
+  </script>
+</body>
+</html>
